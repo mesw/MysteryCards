@@ -34,8 +34,6 @@ set_source_files_properties(src/qml/screens/MasteryScreen.qml  PROPERTIES QT_RES
 set_source_files_properties(src/qml/components/CardView.qml    PROPERTIES QT_RESOURCE_ALIAS CardView.qml)
 set_source_files_properties(src/qml/components/HUD.qml         PROPERTIES QT_RESOURCE_ALIAS HUD.qml)
 set_source_files_properties(src/qml/components/ControlBar.qml  PROPERTIES QT_RESOURCE_ALIAS ControlBar.qml)
-set_source_files_properties(src/qml/components/ResultOverlay.qml PROPERTIES QT_RESOURCE_ALIAS ResultOverlay.qml)
-
 qt_add_qml_module(MysteryCards
     URI MysteryCards
     VERSION 1.0
@@ -48,7 +46,6 @@ qt_add_qml_module(MysteryCards
         src/qml/components/CardView.qml
         src/qml/components/HUD.qml
         src/qml/components/ControlBar.qml
-        src/qml/components/ResultOverlay.qml
 )
 
 # ── Data resources ────────────────────────────────────────────────────────────
@@ -64,6 +61,17 @@ qt_add_resources(MysteryCards "gamedata"
         resources/data/all_cards_v2.csv
         resources/data/levels.json
 )
+
+# ── Image resources ───────────────────────────────────────────────────────────
+# GLOB so newly-dropped images are picked up after re-running cmake.
+file(GLOB CARD_IMAGES "resources/images/*.jpg")
+if(CARD_IMAGES)
+    qt_add_resources(MysteryCards "cardimages"
+        PREFIX "/images"
+        BASE   "resources/images"
+        FILES  ${CARD_IMAGES}
+    )
+endif()
 
 # ── Include paths ─────────────────────────────────────────────────────────────
 target_include_directories(MysteryCards PRIVATE src/core)

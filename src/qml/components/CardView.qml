@@ -4,12 +4,9 @@ import MysteryCards
 // ─────────────────────────────────────────────────────────────────────────────
 // CardView — displays one card.
 //
-// Placeholder mode (imageReady: false):
-//   Dark rectangle with card ID in monospace + trait labels.
-//
-// Image mode (imageReady: true):
-//   Replaces placeholder with a square Image loaded from imagePath.
-//   The swap is a one-line change — no other code needs to change.
+// Automatically shows the card image from resources/images/<id>.jpg when
+// the file is bundled (Image.Ready). Falls back to the dark placeholder
+// rectangle with trait labels when no image is available.
 //
 // Call flash() to animate a card replacement.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -17,9 +14,13 @@ import MysteryCards
 Rectangle {
     id: root
 
-    property var    cardData:   ({})    // QVariantMap from GameSession
-    property bool   imageReady: false
-    property string imagePath:  ""
+    property var    cardData:  ({})    // QVariantMap from GameSession
+
+    // Derived from card ID; override only for testing.
+    property string imagePath: cardData.id ? "qrc:/images/" + cardData.id + ".jpg" : ""
+
+    // True once the Qt image engine confirms the source loaded successfully.
+    readonly property bool imageReady: cardImage.status === Image.Ready
 
     // Aspect ratio is always 1:1 (square) — set width and height externally
     color:        Colors.surface
@@ -27,8 +28,20 @@ Rectangle {
     border.width: 1
     radius:       4
 
-    // ── Flash animation on card replacement ───────────────────────────────────
-    function flash() { flashAnim.restart() }
+    // ── Result animations ─────────────────────────────────────────────────────
+
+    // Called on the replacement card — fade in fresh
+    function flash() {
+        root.scale   = 1.0
+        root.opacity = 1.0
+        flashAnim.restart()
+    }
+
+    // Loser card: shrink + fade out before replacement arrives
+    function shrink() { shrinkAnim.restart() }
+
+    // Winner card: brief bright overlay pulse
+    function glow()   { glowAnim.restart() }
 
     SequentialAnimation {
         id: flashAnim
@@ -36,8 +49,21 @@ Rectangle {
         NumberAnimation { target: root; property: "opacity"; to: 1.0; duration: 200; easing.type: Easing.OutQuad }
     }
 
+    ParallelAnimation {
+        id: shrinkAnim
+        NumberAnimation { target: root; property: "opacity"; to: 0.0;  duration: 320; easing.type: Easing.InCubic }
+        NumberAnimation { target: root; property: "scale";   to: 0.75; duration: 320; easing.type: Easing.InCubic }
+    }
+
+    SequentialAnimation {
+        id: glowAnim
+        NumberAnimation { target: winOverlay; property: "opacity"; to: 0.30; duration: 120; easing.type: Easing.OutQuad }
+        NumberAnimation { target: winOverlay; property: "opacity"; to: 0.0;  duration: 480; easing.type: Easing.InQuad }
+    }
+
     // ── Image mode ────────────────────────────────────────────────────────────
     Image {
+        id:           cardImage
         anchors.fill: parent
         source:       root.imagePath
         fillMode:     Image.PreserveAspectCrop
@@ -100,6 +126,15 @@ Rectangle {
                 letterSpacing: 1.5
             }
         }
+    }
+
+    // Winner highlight overlay — declared last so it renders on top of image/placeholder
+    Rectangle {
+        id:      winOverlay
+        anchors.fill: parent
+        color:   Colors.win
+        opacity: 0
+        radius:  parent.radius
     }
 
     // ── Inline component: trait row ───────────────────────────────────────────

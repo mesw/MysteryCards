@@ -1,5 +1,6 @@
 #include "GameSession.h"
 #include <QDebug>
+#include <QSettings>
 
 GameSession::GameSession(QObject* parent) : QObject(parent) {}
 
@@ -18,9 +19,11 @@ bool GameSession::initialize() {
     m_pairSelector = new PairSelector(m_deck, m_levelConfig, this);
     m_pairSelector->init();
     m_pairSelector->buildPoolForLevel(m_currentLevel);
+    loadHighScore();
 
     const auto [l, r] = m_pairSelector->selectPair();
     m_pairSelector->markSeen(l, r);
+    m_pairSelector->markPairShown(l.id, r.id);
     setCards(l, r);
 
     qDebug() << "GameSession: initialized. Cards:" << m_deck.count()
@@ -91,6 +94,7 @@ void GameSession::resolve(bool pickedLeft, bool pickedRight, bool passed) {
         cr.outcome == ComparisonEngine::CompareResult::Outcome::LeftWins;
 
     if (cr.isCouple) {
+        m_pairSelector->markCoupleUsed();   // only one couple per game
         if (passed) {
             delta         = lvl.coupleBonus;
             playerCorrect = true;
@@ -132,6 +136,10 @@ void GameSession::resolve(bool pickedLeft, bool pickedRight, bool passed) {
     }
 
     m_currency = qMax(0, m_currency + delta);
+    if (delta > 0) {
+        m_totalEarned += delta;
+        emit totalEarnedChanged();
+    }
 
     m_lastResult = QVariantMap {
         { "outcome",         outcome         },
@@ -149,6 +157,23 @@ void GameSession::resolve(bool pickedLeft, bool pickedRight, bool passed) {
         { "roundsToAdvance", roundsToAdvance()     },
     };
 
+    // ── Debug log ─────────────────────────────────────────────────────────────
+    auto axisChar = [](const QString& s) -> QString {
+        if (s == QLatin1String("win"))  return QStringLiteral("L");
+        if (s == QLatin1String("lose")) return QStringLiteral("R");
+        return QStringLiteral("=");
+    };
+    const QString winnerStr = cr.isCouple                                                           ? QStringLiteral("couple")
+                            : cr.outcome == ComparisonEngine::CompareResult::Outcome::LeftWins      ? QStringLiteral("left")
+                            : cr.outcome == ComparisonEngine::CompareResult::Outcome::RightWins     ? QStringLiteral("right")
+                                                                                                    : QStringLiteral("tied");
+    const QString deltaStr  = (delta >= 0 ? QStringLiteral("+") : QString()) + QString::number(delta);
+    qDebug().noquote() << left.id << right.id
+                       << axisChar(cr.powerAxisStr())
+                       << axisChar(cr.archetypeAxisStr())
+                       << axisChar(cr.elementAxisStr())
+                       << winnerStr << deltaStr;
+
     emit currencyChanged();
     emit lastResultChanged();
     emit seenCountChanged();
@@ -158,6 +183,13 @@ void GameSession::resolve(bool pickedLeft, bool pickedRight, bool passed) {
 // ── Next round ────────────────────────────────────────────────────────────────
 
 void GameSession::nextRound() {
+    // Coming from the mastery celebration screen — cards still need swapping
+    if (m_state == QStringLiteral("mastery_unlock")) {
+        advancePairAfterResult();
+        setState(QStringLiteral("playing"));
+        return;
+    }
+
     if (m_state != QStringLiteral("result")) return;
 
     // Check level advance first (so the new pair is drawn from the right pool)
@@ -165,11 +197,13 @@ void GameSession::nextRound() {
 
     // Then check end conditions
     if (m_currency <= 0) {
+        checkAndSaveHighScore();
         setState(QStringLiteral("gameover"));
         return;
     }
     if (m_masteryJustUnlocked) {
         m_masteryJustUnlocked = false;
+        checkAndSaveHighScore();
         setState(QStringLiteral("mastery_unlock"));
         return;
     }
@@ -184,6 +218,7 @@ void GameSession::advancePairAfterResult() {
         const Card keepCard = Card::fromVariantMap(m_rightCard);
         const Card newCard  = m_pairSelector->selectReplacement(keepCard);
         m_pairSelector->markSeen(newCard.id);
+        m_pairSelector->markPairShown(keepCard.id, newCard.id);
         setLeftCard(newCard);
         emit leftCardReplaced();
 
@@ -192,6 +227,7 @@ void GameSession::advancePairAfterResult() {
         const Card keepCard = Card::fromVariantMap(m_leftCard);
         const Card newCard  = m_pairSelector->selectReplacement(keepCard);
         m_pairSelector->markSeen(newCard.id);
+        m_pairSelector->markPairShown(keepCard.id, newCard.id);
         setRightCard(newCard);
         emit rightCardReplaced();
 
@@ -199,6 +235,7 @@ void GameSession::advancePairAfterResult() {
         // Both replaced (pass, couple, or tied)
         const auto [l, r] = m_pairSelector->selectPair();
         m_pairSelector->markSeen(l, r);
+        m_pairSelector->markPairShown(l.id, r.id);
         setCards(l, r);
         emit bothCardsReplaced();
     }
@@ -225,6 +262,33 @@ void GameSession::checkLevelAdvance() {
     m_pairSelector->buildPoolForLevel(m_currentLevel);
 }
 
+// ── Highscore ─────────────────────────────────────────────────────────────────
+
+void GameSession::loadHighScore() {
+    QSettings s(QStringLiteral("MysteryCards"), QStringLiteral("MysteryCards"));
+    m_highScore.clear();
+    m_highScore[QStringLiteral("earned")] = s.value(QStringLiteral("highScore/earned"), 0).toInt();
+    m_highScore[QStringLiteral("rounds")] = s.value(QStringLiteral("highScore/rounds"), 0).toInt();
+    m_highScore[QStringLiteral("level")]  = s.value(QStringLiteral("highScore/level"),  0).toInt();
+}
+
+void GameSession::checkAndSaveHighScore() {
+    const int prevBest = m_highScore.value(QStringLiteral("earned"), 0).toInt();
+    m_newBest = (m_totalEarned > prevBest);
+    if (m_newBest) {
+        m_highScore.clear();
+        m_highScore[QStringLiteral("earned")] = m_totalEarned;
+        m_highScore[QStringLiteral("rounds")] = m_totalRounds;
+        m_highScore[QStringLiteral("level")]  = m_currentLevel;
+        QSettings s(QStringLiteral("MysteryCards"), QStringLiteral("MysteryCards"));
+        s.setValue(QStringLiteral("highScore/earned"), m_totalEarned);
+        s.setValue(QStringLiteral("highScore/rounds"), m_totalRounds);
+        s.setValue(QStringLiteral("highScore/level"),  m_currentLevel);
+        emit highScoreChanged();
+    }
+    emit newBestChanged();
+}
+
 // ── New game ──────────────────────────────────────────────────────────────────
 
 void GameSession::newGame() {
@@ -232,18 +296,24 @@ void GameSession::newGame() {
     m_currentLevel        = 1;
     m_roundsThisLevel     = 0;
     m_totalRounds         = 0;
+    m_totalEarned         = 0;
+    m_newBest             = false;
     m_masteryJustUnlocked = false;
     m_lastWinnerSide      = QStringLiteral("both");
 
+    m_pairSelector->resetForNewGame();
     m_pairSelector->buildPoolForLevel(1);
     const auto [l, r] = m_pairSelector->selectPair();
     m_pairSelector->markSeen(l, r);
+    m_pairSelector->markPairShown(l.id, r.id);
     setCards(l, r);
 
     emit currencyChanged();
     emit currentLevelChanged();
     emit roundsThisLevelChanged();
     emit totalRoundsChanged();
+    emit totalEarnedChanged();
+    emit newBestChanged();
     emit seenCountChanged();
     emit bothCardsReplaced();
     setState(QStringLiteral("playing"));

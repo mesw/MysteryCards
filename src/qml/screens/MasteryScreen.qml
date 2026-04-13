@@ -69,7 +69,7 @@ Item {
             width: parent.width
             height: statsCol.implicitHeight + 28
             color:  Colors.surface
-            border { color: Colors.gold; width: 1 }
+            border { color: game.newBest ? Colors.gold : Colors.border; width: 1 }
             radius: 6
 
             Column {
@@ -77,9 +77,27 @@ Item {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
                 spacing: 10
 
-                StatRow { label: "ROUNDS PLAYED"; value: game.totalRounds  }
-                StatRow { label: "COINS";          value: game.currency     }
-                StatRow { label: "CARDS SEEN";     value: game.seenCount + " / " + game.totalCards }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: game.newBest
+                    text:  "NEW BEST"
+                    color: Colors.gold
+                    font { pixelSize: 11; bold: true; letterSpacing: 3 }
+                }
+
+                StatRow { label: "SCORE";      value: game.totalEarned + " pts"; highlight: true }
+                StatRow { label: "ROUNDS";     value: game.totalRounds  }
+                StatRow { label: "CARDS SEEN"; value: game.seenCount + " / " + game.totalCards }
+
+                Rectangle { width: parent.width; height: 1; color: Colors.border }
+
+                StatRow {
+                    label: "BEST"
+                    value: {
+                        const e = game.highScore.earned || 0
+                        return e > 0 ? (e + " pts · " + (game.highScore.rounds || 0) + " rds") : "—"
+                    }
+                }
             }
         }
 
@@ -105,10 +123,10 @@ Item {
         }
     }
 
-    // Stat row component (same as GameOverScreen — could share, keep independent for simplicity)
     component StatRow: Item {
-        property string label: ""
-        property var    value: ""
+        property string label:     ""
+        property var    value:     ""
+        property bool   highlight: false
         height: 22
         anchors { left: parent ? parent.left : undefined; right: parent ? parent.right : undefined }
         Text {
@@ -120,7 +138,7 @@ Item {
         Text {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             text:  value
-            color: Colors.gold
+            color: highlight ? Colors.gold : Colors.textDim
             font { pixelSize: 13; bold: true }
         }
     }

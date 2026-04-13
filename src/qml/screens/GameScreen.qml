@@ -187,6 +187,35 @@ Item {
         height: root.controlHeight
     }
 
-    // ── Result overlay ────────────────────────────────────────────────────────
-    ResultOverlay { }
+    // ── Result handling — no overlay, just card animations + auto-advance ─────
+
+    // Auto-advance to next round after the result animations finish
+    Timer {
+        id: resultTimer
+        interval: 750
+        onTriggered: game.nextRound()
+    }
+
+    Connections {
+        target: game
+        function onStateChanged() {
+            if (game.state !== "result") return
+            const r = game.lastResult
+            if (r.leftWins) {
+                leftCard.glow()
+                rightCard.shrink()
+            } else if (r.rightWins) {
+                rightCard.glow()
+                leftCard.shrink()
+            } else if (r.outcome === "couple_win") {
+                leftCard.glow()
+                rightCard.glow()
+            } else {
+                // pass on normal pair, couple_miss, or tied
+                leftCard.shrink()
+                rightCard.shrink()
+            }
+            resultTimer.restart()
+        }
+    }
 }

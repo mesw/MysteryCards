@@ -33,6 +33,9 @@ class GameSession : public QObject {
     Q_PROPERTY(QVariantMap lastResult       READ lastResult       NOTIFY lastResultChanged)
     Q_PROPERTY(int         seenCount        READ seenCount        NOTIFY seenCountChanged)
     Q_PROPERTY(int         totalCards       READ totalCards       CONSTANT)
+    Q_PROPERTY(int         totalEarned      READ totalEarned      NOTIFY totalEarnedChanged)
+    Q_PROPERTY(QVariantMap highScore        READ highScore        NOTIFY highScoreChanged)
+    Q_PROPERTY(bool        newBest          READ newBest          NOTIFY newBestChanged)
 
 public:
     static constexpr int k_startingCurrency = 50;
@@ -53,6 +56,9 @@ public:
     QVariantMap lastResult()      const { return m_lastResult;      }
     int         seenCount()       const;
     int         totalCards()      const { return m_deck.count();    }
+    int         totalEarned()     const { return m_totalEarned;     }
+    QVariantMap highScore()       const { return m_highScore;       }
+    bool        newBest()         const { return m_newBest;         }
 
     // ── Player actions ──────────────────────────────────────────────────────
     Q_INVOKABLE void pickLeft();
@@ -71,6 +77,9 @@ signals:
     void stateChanged();
     void lastResultChanged();
     void seenCountChanged();
+    void totalEarnedChanged();
+    void highScoreChanged();
+    void newBestChanged();
 
     void leftCardReplaced();
     void rightCardReplaced();
@@ -80,6 +89,8 @@ private:
     void resolve(bool pickedLeft, bool pickedRight, bool passed);
     void advancePairAfterResult();
     void checkLevelAdvance();
+    void loadHighScore();
+    void checkAndSaveHighScore();
     void setState(const QString& s);
     void setCards(const Card& left, const Card& right);
     void setLeftCard(const Card& c);
@@ -93,11 +104,14 @@ private:
     QVariantMap   m_rightCard;
     QVariantMap   m_lastResult;
 
-    int     m_currency           = k_startingCurrency;
-    int     m_currentLevel       = 1;
-    int     m_roundsThisLevel    = 0;   // resets on level advance
-    int     m_totalRounds        = 0;   // never resets within a run
-    QString m_state              = QStringLiteral("playing");
-    QString m_lastWinnerSide     = QStringLiteral("both");
-    bool    m_masteryJustUnlocked = false;
+    int         m_currency           = k_startingCurrency;
+    int         m_currentLevel       = 1;
+    int         m_roundsThisLevel    = 0;
+    int         m_totalRounds        = 0;
+    int         m_totalEarned        = 0;   // sum of all positive deltas this run
+    QString     m_state              = QStringLiteral("playing");
+    QString     m_lastWinnerSide     = QStringLiteral("both");
+    bool        m_masteryJustUnlocked = false;
+    QVariantMap m_highScore;
+    bool        m_newBest            = false;
 };

@@ -13,6 +13,24 @@ ApplicationWindow {
 
     color: Colors.bg
 
+    // ── Keyboard shortcuts (desktop / physical keyboard only) ─────────────────
+    // Shortcut operates at window level — no focus needed, no mobile keyboard triggered.
+    Shortcut {
+        sequence:    "Left"
+        enabled:     game.state === "playing"
+        onActivated: game.pickLeft()
+    }
+    Shortcut {
+        sequence:    "Right"
+        enabled:     game.state === "playing"
+        onActivated: game.pickRight()
+    }
+    Shortcut {
+        sequence:    "Up"
+        enabled:     game.state === "playing"
+        onActivated: game.pass()
+    }
+
     // ── Screen router ─────────────────────────────────────────────────────────
     // Watches game.state and swaps the active screen.
     Loader {

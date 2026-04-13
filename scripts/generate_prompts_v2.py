@@ -152,6 +152,58 @@ ELEMENT = {
 }
 
 # ─────────────────────────────────────────────────────────────
+# ARCHETYPE × POWER RELATION  (how each archetype inhabits each setting)
+# ─────────────────────────────────────────────────────────────
+ARCHETYPE_POWER_RELATION = {
+    "Hero": {
+        "Crown":  "rightful defender of the realm, at ease with authority, here by merit not birth",
+        "Coin":   "champion of trade routes and merchants, status earned through deeds not gold",
+        "Scroll": "the proven warrior who came seeking wisdom after battle, humbled by knowledge",
+        "Sword":  "in their element, leading from the front, warrior at the height of their power",
+        "Faith":  "crusader given divine purpose, devoted champion acting in the name of something greater",
+    },
+    "Trickster": {
+        "Crown":  "the jester who whispers in the king's ear and truly holds the reins of power",
+        "Coin":   "the confidence artist at the heart of commerce, always three moves ahead of everyone",
+        "Scroll": "the plagiarist and forger, surrounded by stolen knowledge claimed as their own",
+        "Sword":  "the spy behind enemy lines, the deserter who switched sides twice before breakfast",
+        "Faith":  "the false prophet performing miracles for profit, believers none the wiser",
+    },
+    "Shadow": {
+        "Crown":  "the hidden hand behind the throne, the true ruler who is never seen",
+        "Coin":   "the fence and black marketeer, skimming from every transaction in the grey economy",
+        "Scroll": "the censor and burner of books, keeper of dangerous truths that must never escape",
+        "Sword":  "the assassin embedded in the army, the agent of covert war and silent removal",
+        "Faith":  "the heretic in the cathedral, the doubter who knows every sacred secret and keeps them for leverage",
+    },
+    "Sage": {
+        "Crown":  "the elder royal counselor whose whispered advice shaped three dynasties",
+        "Coin":   "the economist who reads the flow of wealth like a natural force, beyond bribery",
+        "Scroll": "completely at home, the author of half these texts, the scholar in their element",
+        "Sword":  "the war strategist on a distant vantage, reading the field with total calm",
+        "Faith":  "the theologian who has wrestled with the divine and emerged wiser, if more troubled",
+    },
+    "Innocent": {
+        "Crown":  "the lost child in the palace, heir to a burden too heavy to yet understand",
+        "Coin":   "wide-eyed at the market spectacle, unaware of the transactions happening around them",
+        "Scroll": "the eager new student overwhelmed by the vastness of what they do not know",
+        "Sword":  "the bystander caught in the war, or the raw young recruit on their first day",
+        "Faith":  "the true believer untouched by doubt, acolyte luminous with genuine faith",
+    },
+}
+
+# ─────────────────────────────────────────────────────────────
+# ELEMENT COSTUME ACCENT  (element visible on the character)
+# ─────────────────────────────────────────────────────────────
+ELEMENT_COSTUME_ACCENT = {
+    "Metal": "cold silver trim on every edge, frost-kissed metal clasps, breath faintly visible in the chill",
+    "Wood":  "earthy bark-pattern embroidery on the hem, living vine or leaf tucked into fabric, brown-green cloth worn soft",
+    "Earth": "dust-caked boots, ochre-stained cloth at the hem, a fired-clay charm or pottery shard worn as token",
+    "Water": "mist-damp fabric clinging and shifting, seafoam lacework at collar and cuff, hair still wet",
+    "Fire":  "ember-singed cloth edges still smoking faintly, char marks on sleeves, a warm inner glow at collar or cuffs",
+}
+
+# ─────────────────────────────────────────────────────────────
 # STYLE CONSTANTS
 # ─────────────────────────────────────────────────────────────
 STYLE = (
@@ -164,14 +216,18 @@ STYLE = (
 # PROMPT ASSEMBLY
 # ─────────────────────────────────────────────────────────────
 def build_prompt(power: str, archetype: str, element: str, gender: str) -> str:
-    p  = POWER[power]
-    ab = ARCHETYPE_BASE[archetype]
-    ag = ARCHETYPE_GENDER[archetype][gender]
-    e  = ELEMENT[element]
+    p   = POWER[power]
+    ab  = ARCHETYPE_BASE[archetype]
+    ag  = ARCHETYPE_GENDER[archetype][gender]
+    e   = ELEMENT[element]
+    rel = ARCHETYPE_POWER_RELATION[archetype][power]
+    acc = ELEMENT_COSTUME_ACCENT[element]
 
     prompt = (
-        f"{ag}, {ab['pose']}. "
+        f"{ag}, {acc}. "
+        f"{ab['pose']}. "
         f"Expression: {ab['expression']}. "
+        f"Role: {rel}. "
         f"Setting: {p['setting']}. {p['prop']}. "
         f"Colour palette: {e['palette']}. "
         f"Lighting: {e['light']}. "
@@ -247,21 +303,15 @@ def get_level_card_pools(cards):
 # MAIN
 # ─────────────────────────────────────────────────────────────
 if __name__ == "__main__":
-    out = Path("/home/claude/output_v2")
+    out = Path(__file__).parent.parent / "resources" / "data"
     out.mkdir(exist_ok=True)
 
     cards = generate_all_cards()
 
-    # JSON + CSV
-    with open(out / "all_cards.json", "w") as f:
-        json.dump(cards, f, indent=2)
-    with open(out / "all_cards.csv", "w", newline="") as f:
+    # CSV (primary output consumed by the game)
+    with open(out / "all_cards_v2.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["id","power","archetype","element","gender","couple_id","prompt"])
         w.writeheader(); w.writerows(cards)
-
-    # Currency + level config
-    with open(out / "levels.json", "w") as f:
-        json.dump({"pass_cost": PASS_COST, "levels": LEVELS}, f, indent=2)
 
     # Level pool summary
     pools = get_level_card_pools(cards)
@@ -274,20 +324,18 @@ if __name__ == "__main__":
             "lose":       LEVELS[lvl]["lose"],
             "unlock_at":  LEVELS[lvl]["unlock_at"],
         }
-    with open(out / "level_summary.json", "w") as f:
-        json.dump(summary, f, indent=2)
 
-    # Sample — one couple pair to show diff
-    sample = [c for c in cards
-              if c["power"]=="Sword" and c["archetype"]=="Shadow" and c["element"]=="Fire"]
-    with open(out / "sample_couple.txt", "w") as f:
-        f.write("SAMPLE COUPLE — Sword · Shadow · Fire\n")
-        f.write("These two cards are a draw. Visually they are a matched pair.\n")
-        f.write("=" * 70 + "\n\n")
-        for c in sample:
-            f.write(f"ID: {c['id']}  |  Couple: {c['couple_id']}\n")
-            f.write(f"Prompt:\n{c['prompt']}\n\n")
-            f.write("-" * 70 + "\n\n")
+    # Sample — spot-check combos from the plan
+    spot_checks = [
+        ("Sword",  "Sage",      "Fire"),
+        ("Faith",  "Trickster", "Water"),
+        ("Scroll", "Innocent",  "Metal"),
+    ]
+    print("\nSPOT CHECKS:")
+    for pw, ar, el in spot_checks:
+        cid = f"{pw[:3].upper()}_{ar[:3].upper()}_{el[:3].upper()}_M"
+        match = next(c for c in cards if c["id"] == cid)
+        print(f"\n{cid}:\n  {match['prompt'][:300]}…")
 
     # Print summary
     print(f"Total cards: {len(cards)}  ({len(cards)//2} male + {len(cards)//2} female)")

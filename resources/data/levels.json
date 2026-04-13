@@ -7,12 +7,10 @@
       "lose": 5,
       "pass_wrong": 15,
       "couple_bonus": 30,
+      "rounds_to_advance": 5,
       "unlock_at": 100,
       "label": "One axis \u2014 learn the Elements",
-      "fixed": {
-        "power": "Crown",
-        "archetype": "Hero"
-      },
+      "fixed": {},
       "varying": [
         "element"
       ]
@@ -23,12 +21,10 @@
       "lose": 10,
       "pass_wrong": 15,
       "couple_bonus": 30,
+      "rounds_to_advance": 5,
       "unlock_at": 200,
       "label": "One axis \u2014 learn the Archetypes",
-      "fixed": {
-        "power": "Crown",
-        "element": "Metal"
-      },
+      "fixed": {},
       "varying": [
         "archetype"
       ]
@@ -39,12 +35,10 @@
       "lose": 15,
       "pass_wrong": 15,
       "couple_bonus": 30,
+      "rounds_to_advance": 5,
       "unlock_at": 300,
       "label": "One axis \u2014 learn the Powers",
-      "fixed": {
-        "archetype": "Hero",
-        "element": "Metal"
-      },
+      "fixed": {},
       "varying": [
         "power"
       ]
@@ -55,11 +49,10 @@
       "lose": 25,
       "pass_wrong": 15,
       "couple_bonus": 60,
+      "rounds_to_advance": 5,
       "unlock_at": 500,
       "label": "Two axes \u2014 Elements + Archetypes",
-      "fixed": {
-        "power": "Crown"
-      },
+      "fixed": {},
       "varying": [
         "element",
         "archetype"
@@ -71,11 +64,10 @@
       "lose": 35,
       "pass_wrong": 15,
       "couple_bonus": 60,
+      "rounds_to_advance": 5,
       "unlock_at": 700,
       "label": "Two axes \u2014 Powers + Archetypes",
-      "fixed": {
-        "element": "Metal"
-      },
+      "fixed": {},
       "varying": [
         "power",
         "archetype"
@@ -87,11 +79,10 @@
       "lose": 50,
       "pass_wrong": 15,
       "couple_bonus": 60,
+      "rounds_to_advance": 5,
       "unlock_at": 1000,
       "label": "Two axes \u2014 Powers + Elements",
-      "fixed": {
-        "archetype": "Hero"
-      },
+      "fixed": {},
       "varying": [
         "power",
         "element"

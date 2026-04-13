@@ -26,23 +26,42 @@ Item {
             font { pixelSize: 28; bold: true; letterSpacing: 3 }
         }
 
-        // Stats
+        // Score + highscore
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            height: statsCol.implicitHeight + 28
+            height: scoreCol.implicitHeight + 28
             color:  Colors.surface
-            border { color: Colors.border; width: 1 }
+            border { color: game.newBest ? Colors.gold : Colors.border; width: 1 }
             radius: 6
 
             Column {
-                id: statsCol
+                id: scoreCol
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
                 spacing: 10
 
-                StatRow { label: "ROUNDS PLAYED"; value: game.totalRounds    }
-                StatRow { label: "LEVEL REACHED";  value: "L" + game.currentLevel }
-                StatRow { label: "CARDS SEEN";      value: game.seenCount + " / " + game.totalCards }
+                // New best banner
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: game.newBest
+                    text:  "NEW BEST"
+                    color: Colors.gold
+                    font { pixelSize: 11; bold: true; letterSpacing: 3 }
+                }
+
+                StatRow { label: "SCORE";  value: game.totalEarned + " pts"; highlight: true }
+                StatRow { label: "ROUNDS"; value: game.totalRounds }
+                StatRow { label: "LEVEL";  value: "L" + game.currentLevel }
+
+                Rectangle { width: parent.width; height: 1; color: Colors.border }
+
+                StatRow {
+                    label: "BEST"
+                    value: {
+                        const e = game.highScore.earned || 0
+                        return e > 0 ? (e + " pts · " + (game.highScore.rounds || 0) + " rds") : "—"
+                    }
+                }
             }
         }
 
@@ -69,8 +88,9 @@ Item {
 
     // Stat row component
     component StatRow: Item {
-        property string label: ""
-        property var    value: ""
+        property string label:     ""
+        property var    value:     ""
+        property bool   highlight: false
         height: 22
         anchors { left: parent ? parent.left : undefined; right: parent ? parent.right : undefined }
         Text {
@@ -82,7 +102,7 @@ Item {
         Text {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             text:  value
-            color: Colors.textPrimary
+            color: highlight ? Colors.gold : Colors.textPrimary
             font { pixelSize: 13; bold: true }
         }
     }
