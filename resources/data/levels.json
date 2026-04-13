@@ -1,0 +1,116 @@
+{
+  "pass_wrong_cost": 15,
+  "levels": {
+    "1": {
+      "axes_varying": 1,
+      "earn": 10,
+      "lose": 5,
+      "pass_wrong": 15,
+      "couple_bonus": 30,
+      "unlock_at": 100,
+      "label": "One axis \u2014 learn the Elements",
+      "fixed": {
+        "power": "Crown",
+        "archetype": "Hero"
+      },
+      "varying": [
+        "element"
+      ]
+    },
+    "2": {
+      "axes_varying": 1,
+      "earn": 10,
+      "lose": 10,
+      "pass_wrong": 15,
+      "couple_bonus": 30,
+      "unlock_at": 200,
+      "label": "One axis \u2014 learn the Archetypes",
+      "fixed": {
+        "power": "Crown",
+        "element": "Metal"
+      },
+      "varying": [
+        "archetype"
+      ]
+    },
+    "3": {
+      "axes_varying": 1,
+      "earn": 10,
+      "lose": 15,
+      "pass_wrong": 15,
+      "couple_bonus": 30,
+      "unlock_at": 300,
+      "label": "One axis \u2014 learn the Powers",
+      "fixed": {
+        "archetype": "Hero",
+        "element": "Metal"
+      },
+      "varying": [
+        "power"
+      ]
+    },
+    "4": {
+      "axes_varying": 2,
+      "earn": 20,
+      "lose": 25,
+      "pass_wrong": 15,
+      "couple_bonus": 60,
+      "unlock_at": 500,
+      "label": "Two axes \u2014 Elements + Archetypes",
+      "fixed": {
+        "power": "Crown"
+      },
+      "varying": [
+        "element",
+        "archetype"
+      ]
+    },
+    "5": {
+      "axes_varying": 2,
+      "earn": 20,
+      "lose": 35,
+      "pass_wrong": 15,
+      "couple_bonus": 60,
+      "unlock_at": 700,
+      "label": "Two axes \u2014 Powers + Archetypes",
+      "fixed": {
+        "element": "Metal"
+      },
+      "varying": [
+        "power",
+        "archetype"
+      ]
+    },
+    "6": {
+      "axes_varying": 2,
+      "earn": 20,
+      "lose": 50,
+      "pass_wrong": 15,
+      "couple_bonus": 60,
+      "unlock_at": 1000,
+      "label": "Two axes \u2014 Powers + Elements",
+      "fixed": {
+        "archetype": "Hero"
+      },
+      "varying": [
+        "power",
+        "element"
+      ]
+    },
+    "7": {
+      "axes_varying": 3,
+      "earn": 40,
+      "lose": 80,
+      "pass_wrong": 15,
+      "couple_bonus": 120,
+      "unlock_at": null,
+      "label": "Mastery \u2014 all three axes",
+      "fixed": {},
+      "varying": [
+        "power",
+        "archetype",
+        "element"
+      ]
+    }
+  }
+}
