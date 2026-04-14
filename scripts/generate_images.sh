@@ -141,8 +141,8 @@ print(row[6])  # prompt is column index 6
     failed_ids+=("$id")
   fi
 
-  # Brief pause between requests
-  [[ $(( generated + failed )) -lt $total ]] && sleep 1
+  # Brief pause between requests (reduced for paid subscription)
+  [[ $(( generated + failed )) -lt $total ]] && sleep 0.2
 
 done < <(tail -n +2 "$CSV")
 
