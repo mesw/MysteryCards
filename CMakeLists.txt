@@ -92,10 +92,10 @@ set_target_properties(MysteryCards PROPERTIES
 )
 
 # WebAssembly memory — enough for 250-card deck + image cache
+# Use Qt target properties so Qt doesn't append its own 50MB default afterward
 if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
-    target_link_options(MysteryCards PRIVATE
-        "-sINITIAL_MEMORY=67108864"    # 64 MB
-        "-sMAXIMUM_MEMORY=536870912"   # 512 MB
-        "-sALLOW_MEMORY_GROWTH=1"
+    set_target_properties(MysteryCards PROPERTIES
+        QT_WASM_INITIAL_MEMORY "268435456"   # 256 MB
+        QT_WASM_MAXIMUM_MEMORY "754974720"   # 720 MB
     )
 endif()

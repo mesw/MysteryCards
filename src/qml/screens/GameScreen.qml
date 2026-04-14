@@ -119,10 +119,10 @@ Item {
                 Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
                 Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
 
-                // "LEFT" label
+                // "LEFT" / "TOP" label
                 Text {
                     anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 4 }
-                    text:  "LEFT"
+                    text:  root.isLandscape ? "LEFT" : "TOP"
                     color: Colors.crimson
                     font { pixelSize: 10; letterSpacing: 2; bold: true }
                 }
@@ -146,10 +146,10 @@ Item {
                 Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
                 Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.InOutCubic } }
 
-                // "RIGHT" label
+                // "RIGHT" / "BOTTOM" label
                 Text {
                     anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 4 }
-                    text:  "RIGHT"
+                    text:  root.isLandscape ? "RIGHT" : "BOTTOM"
                     color: Colors.purple
                     font { pixelSize: 10; letterSpacing: 2; bold: true }
                 }
@@ -185,6 +185,7 @@ Item {
         id: controlBar
         anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
         height: root.controlHeight
+        isLandscape: root.isLandscape
     }
 
     // ── Result handling — no overlay, just card animations + auto-advance ─────

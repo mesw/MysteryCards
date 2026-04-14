@@ -2,10 +2,11 @@ import QtQuick
 import MysteryCards
 
 // Three-button action bar at the bottom of the screen.
-// Pick Left (crimson) — Skip (amber) — Pick Right (purple)
+// Pick Left/Top (crimson) — Skip (amber) — Pick Right/Bottom (purple)
 Item {
     id: root
 
+    property bool isLandscape: true   // set by GameScreen
     readonly property bool interactive: game.state === "playing"
 
     // ── Top border ────────────────────────────────────────────────────────────
@@ -23,7 +24,7 @@ Item {
         ActionButton {
             width:        parent.width * 0.40
             height:       parent.height
-            label:        "PICK LEFT"
+            label:        root.isLandscape ? "PICK LEFT" : "PICK TOP"
             accentColor:  Colors.crimson
             dimColor:     Colors.crimsonDim
             enabled:      root.interactive
@@ -51,7 +52,7 @@ Item {
         ActionButton {
             width:       parent.width * 0.40
             height:      parent.height
-            label:       "PICK RIGHT"
+            label:       root.isLandscape ? "PICK RIGHT" : "PICK BOTTOM"
             accentColor: Colors.purple
             dimColor:    Colors.purpleDim
             enabled:     root.interactive
