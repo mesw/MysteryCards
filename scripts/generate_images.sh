@@ -14,7 +14,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CSV="$ROOT/resources/data/all_cards_v2.csv"
+CSV="$ROOT/resources/data/all_cards_v3.csv"
 IMG_DIR="$ROOT/resources/images"
 API_URL="https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/@cf/black-forest-labs/flux-2-klein-9b"
 STEPS=25
@@ -56,8 +56,8 @@ generate() {
     --header 'Content-Type: multipart/form-data' \
     --form "prompt=${prompt}" \
     --form "steps=${STEPS}" \
-    --form 'width=1024' \
-    --form 'height=1024' \
+    --form 'width=512' \
+    --form 'height=512' \
     --write-out '%{http_code}' \
     --output "$tmp")
 

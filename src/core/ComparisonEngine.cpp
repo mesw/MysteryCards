@@ -7,9 +7,9 @@ namespace ComparisonEngine {
 // Element at index i beats (i+1)%5 and (i+2)%5.
 // This gives a balanced 5-way cycle where every trait beats 2 and loses to 2.
 
-static const QStringList s_powerOrder     = { "Crown", "Coin", "Scroll", "Sword", "Faith"    };
-static const QStringList s_archetypeOrder = { "Hero",  "Trickster", "Shadow", "Sage", "Innocent" };
-static const QStringList s_elementOrder   = { "Metal", "Wood",  "Earth",  "Water", "Fire"    };
+static const QStringList s_powerOrder     = { "Crown", "Coin", "Hammer", "Sword", "Tome"      };
+static const QStringList s_archetypeOrder = { "Trickster", "Wise", "Assassin", "Hero", "Demagogue" };
+static const QStringList s_elementOrder   = { "Metal", "Wood",  "Earth",  "Water", "Fire"      };
 
 static AxisOutcome compareAxis(const QString& a, const QString& b, const QStringList& order) {
     if (a == b) return AxisOutcome::Tie;

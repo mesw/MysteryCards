@@ -50,7 +50,7 @@ qt_add_qml_module(MysteryCards
 
 # ── Data resources ────────────────────────────────────────────────────────────
 set_source_files_properties(
-    resources/data/all_cards_v2.csv PROPERTIES QT_RESOURCE_ALIAS "all_cards_v2.csv"
+    resources/data/all_cards_v3.csv PROPERTIES QT_RESOURCE_ALIAS "all_cards_v3.csv"
 )
 set_source_files_properties(
     resources/data/levels.json PROPERTIES QT_RESOURCE_ALIAS "levels.json"
@@ -58,7 +58,7 @@ set_source_files_properties(
 qt_add_resources(MysteryCards "gamedata"
     PREFIX "/data"
     FILES
-        resources/data/all_cards_v2.csv
+        resources/data/all_cards_v3.csv
         resources/data/levels.json
 )
 

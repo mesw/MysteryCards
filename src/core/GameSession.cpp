@@ -7,7 +7,7 @@ GameSession::GameSession(QObject* parent) : QObject(parent) {}
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 bool GameSession::initialize() {
-    if (!m_deck.loadFromResource(QStringLiteral(":/data/all_cards_v2.csv"))) {
+    if (!m_deck.loadFromResource(QStringLiteral(":/data/all_cards_v3.csv"))) {
         qCritical() << "GameSession: failed to load card deck";
         return false;
     }
