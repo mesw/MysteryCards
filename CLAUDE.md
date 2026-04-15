@@ -30,11 +30,11 @@ Left card score minus right card score determines the winner (majority of 3 axes
 
 ### System 1 — Power Structures (drives: setting, iconography, props)
 Dominance cycle (each beats the next two):
-`Crown → Coin → Scroll → Sword → Faith → Crown`
+`Crown → Coin → Hammer → Sword → Tome → Crown`
 
 ### System 2 — Narrative Archetypes (drives: pose, expression, costume)
 Dominance cycle:
-`Hero → Trickster → Shadow → Sage → Innocent → Hero`
+`Trickster → Wise → Assassin → Hero → Demagogue → Trickster`
 
 ### System 3 — Five Elements (drives: colour palette, light, texture)
 Dominance cycle:
@@ -52,13 +52,13 @@ a couple when `left.coupleId == right.id`. All three axes tie. Player must pass.
 
 ## Card data
 
-**File:** `resources/data/all_cards_v2.csv`
+**File:** `resources/data/all_cards_v3.csv`
 **Columns:** `id, power, archetype, element, gender, couple_id, prompt`
 **250 rows** — 125 male (`_M` suffix) + 125 female (`_F` suffix).
 
 **ID format:** `POW_ARC_ELE_G` e.g. `CRO_HER_MET_M`
-- First 3 chars: Power abbreviated (CRO/COI/SCR/SWO/FAI)
-- Next 3 chars: Archetype abbreviated (HER/TRI/SHA/SAG/INN)
+- First 3 chars: Power abbreviated (CRO/COI/HAM/SWO/TOM)
+- Next 3 chars: Archetype abbreviated (TRI/WIS/ASS/HER/DEM)
 - Next 3 chars: Element abbreviated (MET/WOO/EAR/WAT/FIR)
 - Last char: gender (M/F)
 
@@ -74,19 +74,24 @@ Swapping in real images requires only setting these two properties.
 
 **File:** `resources/data/levels.json`
 
-| Level | Axes varying | Rounds to advance | Fixed traits |
-|-------|-------------|-------------------|--------------|
-| 1 | 1 (Element) | 10 | Crown + Hero |
-| 2 | 1 (Archetype) | 10 | Crown + Metal |
-| 3 | 1 (Power) | 10 | Hero + Metal |
-| 4 | 2 (Element + Archetype) | 20 | Crown |
-| 5 | 2 (Power + Archetype) | 20 | Metal |
-| 6 | 2 (Power + Element) | 30 | Hero |
-| 7 | 3 (all) | -1 (never) | none |
+| Level | Axes varying | Rounds to advance | Fixed axes |
+|-------|-------------|-------------------|------------|
+| 1 | 1 (Element) | 5 | Power + Archetype |
+| 2 | 1 (Archetype) | 5 | Power + Element |
+| 3 | 1 (Power) | 5 | Archetype + Element |
+| 4 | 2 (Element + Archetype) | 5 | Power |
+| 5 | 2 (Power + Archetype) | 5 | Element |
+| 6 | 2 (Power + Element) | 5 | Archetype |
+| 7 | 3 (all) | never | none |
 
-`rounds_to_advance: -1` means the level never auto-advances (mastery plays forever).
+**Fixed traits are chosen randomly at the start of each level**, not hardcoded.
+`PairSelector.selectFixedTraits()` picks the trait group (from the full deck) that
+the player has seen least, breaking ties at random. This ensures players are always
+directed toward unfamiliar cards first.
 
 ### Currency (lives) per level
+
+Starting currency: **50**
 
 | Level | Correct pick | Wrong pick | Pass (non-couple) | Couple found |
 |-------|-------------|------------|-------------------|--------------|
@@ -130,9 +135,9 @@ MysteryCards/
 │   └── MasteryScreen.qml          — level 7 first-reach celebration
 └── resources/
     ├── data/
-    │   ├── all_cards_v2.csv
+    │   ├── all_cards_v3.csv
     │   └── levels.json
-    └── images/                     — empty; populate with <id>.jpg as generated
+    └── images/                     — populate with <id>.jpg as generated
 ```
 
 ---
@@ -177,9 +182,11 @@ Fine-grained signals `leftCardReplaced`, `rightCardReplaced`, `bothCardsReplaced
 trigger `CardView.flash()` animations on the replaced slot(s) only.
 
 ### Couple eligibility
-Couples only appear when `seenRatio() > 0.75` (188+ of 250 cards seen).
-When eligible, there is a 10% chance per `selectPair()` call of returning a couple.
-Before the threshold, `PairSelector` explicitly skips a card's couple partner.
+Couples only appear at **levels 5 and 6**, and only **once per game**.
+`PairSelector.isCoupleEligible()` returns true when `m_currentLevel == 5 || 6`
+and `!m_coupleUsedThisGame`. When eligible, there is a 10% chance per
+`selectPair()` call of returning a couple. `markCoupleUsed()` is called by
+`GameSession` on resolution, preventing a second couple in the same run.
 
 ### Non-couple tie avoidance
 `PairSelector.isValidPair()` rejects pairs where `ComparisonEngine::compare()`
@@ -206,8 +213,10 @@ cmake --build build-wasm
 ```
 
 ### GitHub Pages deploy
-Copy the contents of `build-wasm/` (`.html`, `.js`, `.wasm`, `.data`) to the
-`gh-pages` branch root or a `/docs` folder. No server-side code needed.
+The WASM build output lands in
+`build/WebAssembly_Qt_6_8_3_single_threaded-Release/`.
+Commit that directory to the repo; `index.html` at the root redirects to
+`MysteryCards.html` inside it. No server-side code needed.
 
 ### Known build requirements
 - Qt 6.8.3 with `Quick`, `QuickControls2`, `Qml` modules
@@ -226,15 +235,14 @@ Copy the contents of `build-wasm/` (`.html`, `.js`, `.wasm`, `.data`) to the
 | Add real card images | Set `CardView.imageReady: true` + `imagePath`; populate `resources/images/` |
 | Change colour scheme | `qml/Colors.qml` |
 | Adjust layout breakpoint | `GameScreen.qml` — `isLandscape` expression |
-| Adjust couple probability | `PairSelector.h` — `k_coupleChance`, `k_coupleThreshold` (seenRatio check) |
+| Adjust couple probability | `PairSelector.h` — `k_coupleChance` |
+| Adjust couple eligibility | `PairSelector.h` — `isCoupleEligible()` |
 | Add a new screen | Add QML file, register in CMakeLists, add state value, handle in `Main.qml` |
 
 ---
 
-## Open questions (tracked in open-questions.md)
+## Open questions
 
-- Image generation: Cloudflare Workers AI with flux-1-schnell (prompts in all_cards_v2.csv)
-- All 250 prompts are pre-generated; images need to be generated and dropped into `resources/images/`
 - Physical card printing format not yet decided
 - Multiplayer not planned for current scope
 - Campaign / story mode not planned for current scope
